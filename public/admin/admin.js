@@ -18,6 +18,8 @@
   function product(id) { return S.products.find(function (p) { return p.id === id; }) || null; }
   function courses() { return S.products.filter(function (p) { return p.kind === 'course'; }); }
   function isSite() { var p = product(S.prod); return !!p && p.kind === 'site'; }
+  function isGroup() { var p = product(S.prod); return !!p && p.kind === 'group'; }
+  function chartKey() { return isSite() ? 'contact' : isGroup() ? 'group' : 'lead'; }
 
   function api(action, params, body) {
     var u = new URL('/api/admin', location.origin); u.searchParams.set('action', action);
@@ -60,6 +62,7 @@
   function fillProducts() {
     var sel = $('#prodSel');
     var opts = '<option value="">Todos os cursos</option>' + courses().map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }).join('');
+    opts += S.products.filter(function (p) { return p.kind === 'group'; }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + ' (grupo)</option>'; }).join('');
     var site = S.products.filter(function (p) { return p.kind === 'site'; });
     opts += site.map(function (p) { return '<option value="' + p.id + '">Página principal</option>'; }).join('');
     sel.innerHTML = opts;
@@ -110,13 +113,20 @@
   }
   function tile(k, v, s) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v num">' + v + '</div><div class="s">' + esc(s) + '</div></div>'; }
   function renderStats(st) {
-    var ev = st.events || {}, visits = ev.visit || 0, site = isSite();
+    var ev = st.events || {}, visits = ev.visit || 0, site = isSite(), group = isGroup();
     var warn = '';
     if (st.checkout_ok === false) warn = '<div class="banner">O link do checkout deste curso ainda não foi definido. Sem ele, quem preenche o formulário não chega ao pagamento. <a href="#config">Definir agora</a></div>';
     if (st.checkout_missing && st.checkout_missing.length) warn = '<div class="banner">Falta o link do checkout em: ' + esc(st.checkout_missing.join(', ')) + '. <a href="#config">Definir agora</a></div>';
     $('#warn').innerHTML = warn;
     var steps, tiles, eng;
-    if (site) {
+    if (group) {
+      tiles = [tile('Visitas', fmt(visits), 'Sessões únicas na página do desafio'), tile('Clicaram para entrar no grupo', fmt(ev.group || 0), pct(ev.group || 0, visits) + ' das visitas'),
+        tile('Viram os resultados', fmt(ev.results || 0), pct(ev.results || 0, visits) + ' das visitas'), tile('Ficaram 30 s ou mais', fmt(ev.time30 || 0), pct(ev.time30 || 0, visits) + ' das visitas')];
+      steps = [['Visitas', visits], ['Rolaram 50% da página', ev.scroll50 || 0], ['Clicaram para entrar no grupo', ev.group || 0]];
+      eng = [['Rolaram 25%', ev.scroll25], ['Rolaram 75%', ev.scroll75], ['Rolaram 90%', ev.scroll90], ['Ficaram 30 s', ev.time30], ['Ficaram 1 min', ev.time60], ['Ficaram 2 min', ev.time120], ['Viram os resultados', ev.results], ['Ampliaram um resultado', ev.result_open], ['Clicaram em algum botão do grupo', ev.cta]];
+      $('#chartTitle').textContent = 'Cliques para entrar no grupo por dia';
+      $('#chartSub').textContent = 'Primeiro clique de cada pessoa no botão do grupo (o mesmo que vai para a Meta como Lead). Passe o mouse para ver as visitas do dia.';
+    } else if (site) {
       tiles = [tile('Visitas', fmt(visits), 'Sessões únicas na página principal'), tile('Chamaram no WhatsApp', fmt(ev.contact || 0), pct(ev.contact || 0, visits) + ' das visitas'),
         tile('Clicaram em um curso', fmt(ev.course_click || 0), pct(ev.course_click || 0, visits) + ' das visitas'), tile('Abriram o Instagram', fmt(ev.instagram || 0), pct(ev.instagram || 0, visits) + ' das visitas')];
       steps = [['Visitas', visits], ['Rolaram 50% da página', ev.scroll50 || 0], ['Rolaram 90% da página', ev.scroll90 || 0], ['Chamaram no WhatsApp', ev.contact || 0]];
@@ -138,16 +148,16 @@
     $('#fun').innerHTML = steps.map(function (s) {
       return '<li><span>' + s[0] + '</span><span class="bar" title="' + fmt(s[1]) + '"><i style="width:' + Math.min(100, s[1] / max * 100) + '%"></i></span><span class="n num"><b>' + fmt(s[1]) + '</b> ' + pct(s[1], visits) + '</span></li>';
     }).join('');
-    $('#srcCard').hidden = site; $('#campCard').hidden = site;
-    if (!site) { renderRank('#sources', st.sources); renderRank('#campaigns', st.campaigns); }
+    $('#srcCard').hidden = site || group; $('#campCard').hidden = site || group;
+    if (!site && !group) { renderRank('#sources', st.sources); renderRank('#campaigns', st.campaigns); }
     $('#eng').innerHTML = eng.map(function (e) { return '<dt>' + e[0] + '</dt><dd class="num">' + fmt(e[1] || 0) + '<small>' + pct(e[1] || 0, visits) + '</small></dd>'; }).join('');
 
     var c = st.capi || {}, last = c.last;
     var lastTxt = last ? (last.ok ? '<span class="pill ok">Último envio aceito</span> ' + esc(last.event) + ' em ' + dt(last.at) : '<span class="pill bad">Último envio com erro</span> ' + esc(last.message || '') + ' (' + dt(last.at) + ')') : '<span class="pill mut">Nenhum envio ainda</span>';
     $('#capiCard').innerHTML = '<h2>Meta Ads</h2><p class="sub">Situação do rastreamento em todas as páginas.</p><dl class="kv"><dt>Pixel</dt><dd>' + (c.pixel ? '<span class="pill ok">Configurado</span>' : '<span class="pill warn">Sem Pixel ID</span>') + '</dd><dt>API de Conversões</dt><dd>' + (c.enabled ? '<span class="pill ok">Ativa</span>' : '<span class="pill warn">Inativa</span>') + (c.test_mode ? ' <span class="pill warn">Modo teste ligado</span>' : '') + '</dd><dt>CAPI</dt><dd style="font-weight:400">' + lastTxt + '</dd></dl>';
 
-    renderChart(st.series || [], site ? 'contact' : 'lead');
-    renderTable(st.series || [], site);
+    renderChart(st.series || [], chartKey());
+    renderTable(st.series || [], chartKey());
   }
   function renderRank(sel, obj) {
     var keys = Object.keys(obj || {});
@@ -178,7 +188,9 @@
       hEl.addEventListener('mouseenter', function () {
         var d = series[Number(hEl.dataset.i)], bb = hEl.getBoundingClientRect(), cb = box.getBoundingClientRect();
         $$('.col', box).forEach(function (c) { c.classList.toggle('hl', c.dataset.c === hEl.dataset.i); });
-        tip.innerHTML = '<b>' + dm(d.day) + '</b>' + (key === 'contact'
+        tip.innerHTML = '<b>' + dm(d.day) + '</b>' + (key === 'group'
+          ? '<span>Cliques no grupo <b class="num">' + fmt(d.group) + '</b></span><span>Visitas <span class="num">' + fmt(d.visit) + '</span></span>'
+          : key === 'contact'
           ? '<span>Contatos <b class="num">' + fmt(d.contact) + '</b></span><span>Visitas <span class="num">' + fmt(d.visit) + '</span></span>'
           : '<span>Leads <b class="num">' + fmt(d.lead) + '</b></span><span>Visitas <span class="num">' + fmt(d.visit) + '</span></span><span>Parciais <span class="num">' + fmt(d.partial) + '</span></span><span>Checkout <span class="num">' + fmt(d.checkout) + '</span></span><span>Compras <span class="num">' + fmt(d.purchase) + '</span></span>');
         var left = bb.left - cb.left + bb.width / 2; left = Math.max(80, Math.min(cb.width - 80, left));
@@ -187,17 +199,18 @@
       hEl.addEventListener('mouseleave', function () { tip.classList.remove('on'); $$('.col', box).forEach(function (c) { c.classList.remove('hl'); }); });
     });
   }
-  function renderTable(series, site) {
-    var head = site ? '<th>Dia</th><th>Visitas</th><th>Contatos</th>' : '<th>Dia</th><th>Visitas</th><th>Leads</th><th>Parciais</th><th>Checkout</th><th>Compras</th>';
+  function renderTable(series, key) {
+    var site = key !== 'lead', col = key === 'group' ? 'group' : 'contact';
+    var head = site ? '<th>Dia</th><th>Visitas</th><th>' + (key === 'group' ? 'Cliques no grupo' : 'Contatos') + '</th>' : '<th>Dia</th><th>Visitas</th><th>Leads</th><th>Parciais</th><th>Checkout</th><th>Compras</th>';
     $('#tbl').innerHTML = '<table class="tbl-mini"><thead><tr>' + head + '</tr></thead><tbody>' + series.slice().reverse().map(function (d) {
-      return '<tr><td>' + dm(d.day) + '</td><td class="num">' + fmt(d.visit) + '</td>' + (site ? '<td class="num">' + fmt(d.contact) + '</td>' : '<td class="num">' + fmt(d.lead) + '</td><td class="num">' + fmt(d.partial) + '</td><td class="num">' + fmt(d.checkout) + '</td><td class="num">' + fmt(d.purchase) + '</td>') + '</tr>';
+      return '<tr><td>' + dm(d.day) + '</td><td class="num">' + fmt(d.visit) + '</td>' + (site ? '<td class="num">' + fmt(d[col]) + '</td>' : '<td class="num">' + fmt(d.lead) + '</td><td class="num">' + fmt(d.partial) + '</td><td class="num">' + fmt(d.checkout) + '</td><td class="num">' + fmt(d.purchase) + '</td>') + '</tr>';
     }).join('') + '</tbody></table>';
   }
   $('#tblToggle').addEventListener('click', function () { S.showTable = !S.showTable; $('#tbl').hidden = !S.showTable; this.textContent = S.showTable ? 'Ocultar tabela' : 'Ver tabela'; this.setAttribute('aria-expanded', String(S.showTable)); });
-  var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { if (S.stats && S.tab === 'visao') renderChart(S.stats.series || [], isSite() ? 'contact' : 'lead'); }, 150); });
+  var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { if (S.stats && S.tab === 'visao') renderChart(S.stats.series || [], chartKey()); }, 150); });
 
   /* ---------- leads ---------- */
-  function filters() { return { p: isSite() ? '' : S.prod, q: $('#f-q').value.trim(), status: $('#f-status').value, source: $('#f-source').value, campaign: $('#f-campaign').value, from: $('#f-from').value, to: $('#f-to').value }; }
+  function filters() { return { p: (isSite() || isGroup()) ? '' : S.prod, q: $('#f-q').value.trim(), status: $('#f-status').value, source: $('#f-source').value, campaign: $('#f-campaign').value, from: $('#f-from').value, to: $('#f-to').value }; }
   function waLink(l) {
     var first = (l.name || '').trim().split(/\s+/)[0] || '';
     first = first ? first.charAt(0).toUpperCase() + first.slice(1).toLowerCase() : '';
@@ -226,6 +239,10 @@
   }
   function loadLeads(keepPage) {
     if (!keepPage) S.page = 1;
+    if (isGroup()) {
+      $('#rows').innerHTML = '<tr><td colspan="5" class="empty" style="padding:28px 16px">A página do desafio não tem formulário: quem clica vai direto para o grupo do WhatsApp e aparece como "Clicaram para entrar no grupo" na visão geral. Escolha um curso ou "Todos os cursos" para ver os leads.</td></tr>';
+      $('#pinfo').textContent = ''; $('#prev').disabled = true; $('#next').disabled = true; return Promise.resolve();
+    }
     if (isSite()) {
       $('#rows').innerHTML = '<tr><td colspan="5" class="empty" style="padding:28px 16px">A página principal não tem formulário: os contatos vão direto para o WhatsApp e aparecem como "Chamaram no WhatsApp" na visão geral. Escolha um curso ou "Todos os cursos" para ver os leads.</td></tr>';
       $('#pinfo').textContent = ''; $('#prev').disabled = true; $('#next').disabled = true; return Promise.resolve();

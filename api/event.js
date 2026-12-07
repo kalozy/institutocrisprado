@@ -16,6 +16,7 @@ export default async function handler(req, res) {
     const pid = str(b.p, 60);
     const name = str(b.name, 40);
     if (!getProduct(pid) || !Object.prototype.hasOwnProperty.call(BROWSER_EVENTS, name)) return send(res, 400, { ok: false });
+    if (name === 'Lead' && getProduct(pid).kind !== 'group') return send(res, 400, { ok: false });
     const ip = clientIp(req);
     if (await hit(rateKey('ev', ip), 600) > 400) return send(res, 429, { ok: false });
 
