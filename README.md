@@ -7,7 +7,7 @@ Site completo para **institutocrisprado.com.br**, pronto para GitHub + Vercel.
 | `/` | Instituto Cris Prado (página principal) |
 | `/start-lips/` | Start Lips |
 | `/transforme-faces-com-fios/` | Transforme Faces com Fios |
-| `/desafio-faces-com-fios/` (atalho `/desafio`) | Desafio Transforme Faces com Fios: botão para o grupo do WhatsApp |
+| `/desafio-faces-com-fios/` (atalho `/desafio`) | Desafio Transforme Faces com Fios: evento de 12/jan, R$ 47, checkout Hubla |
 | `/admin/` | Painel de leads e configurações (todas as páginas) |
 
 Todas as páginas usam a mesma paleta do Instituto (creme, marrom e dourado). Todas têm Meta Pixel + API de Conversões.
@@ -21,7 +21,7 @@ public/                         tudo que vai para o navegador
   assets/cp-course.js           formulário, oferta, vídeo e checkout dos cursos
   start-lips/                   página + fotos/vídeo do curso
   transforme-faces-com-fios/    página + fotos/vídeo do curso
-  desafio-faces-com-fios/       página do desafio (link do grupo dentro do index.html)
+  desafio-faces-com-fios/       página de venda do evento (mesmo formulário e checkout dos cursos)
   admin/                        painel
 api/                            funções do Vercel (Node)
   settings.js  lead.js  event.js  webhook.js  admin.js
@@ -61,25 +61,24 @@ Cada evento sai do navegador (Pixel) e do servidor (CAPI) com o mesmo `event_id`
 | Evento | Página | Quando |
 |---|---|---|
 | PageView | todas | Ao abrir |
-| ViewContent | cursos e desafio | Ao abrir (cursos com valor) |
+| ViewContent | cursos | Ao abrir (com valor) |
 | Scroll25 / 50 / 75 / 90 | todas | Rolagem |
 | TimeOnPage30 / 60 / 120 | todas | Tempo com a aba visível |
 | **Contact** | principal | Clique no WhatsApp, telefone ou e-mail (`channel`, `position`) |
 | ClickCourse | principal | Clique em um curso |
 | ClickInstagram | principal | Clique no Instagram |
 | ViewOffer | cursos | Oferta aparece na tela |
-| ClickCTA | cursos e desafio | Clique em qualquer botão (`position`) |
+| ClickCTA | cursos | Clique em qualquer botão (`position`) |
 | VideoSoundOn / Video50 / VideoComplete | cursos | Vídeo com som |
 | FAQOpen | cursos | Pergunta aberta |
 | FormStart | cursos | Primeiro campo do formulário |
 | **Lead** | cursos | Primeiro envio completo do formulário |
-| **Lead** | desafio | Primeiro clique de cada pessoa no botão do grupo (cliques seguintes vão só como ClickCTA) |
 | **InitiateCheckout** | cursos | Ida para o checkout |
 | Purchase | cursos | Webhook de pagamento (opcional; desligado por padrão) |
 
-Para campanhas da página principal, otimize por **Contact**. Para a página do desafio, otimize por **Lead**.
+Para campanhas da página principal, otimize por **Contact**. A página do desafio funciona como um curso (formulário → checkout da Hubla); preço e link ficam no painel.
 
-Para trocar o link do grupo do desafio, procure `chat.whatsapp.com` em `public/desafio-faces-com-fios/index.html` e troque nos 5 botões.
+O tipo `group` (página que só leva a um grupo de WhatsApp, com Lead no clique) continua disponível em `lib/products.js` para páginas futuras.
 
 ## Testar no computador
 
