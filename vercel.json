@@ -4,6 +4,17 @@
   "outputDirectory": "public",
   "redirects": [
     {
+      "source": "/:path((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.institutocrisprado.com.br"
+        }
+      ],
+      "destination": "https://institutocrisprado.com.br/:path",
+      "permanent": false
+    },
+    {
       "source": "/cursos",
       "destination": "/#cursos",
       "permanent": true
@@ -26,6 +37,11 @@
     {
       "source": "/startlips",
       "destination": "/start-lips/",
+      "permanent": true
+    },
+    {
+      "source": "/startrino",
+      "destination": "/start-rino/",
       "permanent": true
     },
     {
@@ -74,6 +90,12 @@
           "value": "public, max-age=300"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/:slug([a-z0-9][a-z0-9-]{0,39})",
+      "destination": "/api/bio?s=:slug"
     }
   ]
 }

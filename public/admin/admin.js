@@ -84,12 +84,14 @@
 
   /* ---------- abas ---------- */
   function setTab(t) {
-    if (['visao', 'leads', 'config'].indexOf(t) < 0) t = 'visao';
+    if (['visao', 'leads', 'bio', 'config'].indexOf(t) < 0) t = 'visao';
     S.tab = t;
     $$('.tabs a').forEach(function (a) { if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $$('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + t); });
-    if (t === 'visao') loadStats(); else if (t === 'leads') loadLeads(); else loadSettings();
+    $('#prodSel').hidden = t === 'bio';
+    if (t === 'visao') loadStats(); else if (t === 'leads') loadLeads(); else if (t === 'bio') { if (window.CPBio) window.CPBio.load(); } else loadSettings();
   }
+  window.CPAdmin = { api: function (a, p, b) { return api(a, p, b); }, toast: function (t, x) { return toast(t, x); }, esc: esc, fmt: fmt, $: $, $$: $$ };
   window.addEventListener('hashchange', function () { setTab(location.hash.slice(1)); });
 
   /* ---------- período ---------- */

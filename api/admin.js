@@ -5,6 +5,7 @@ import * as store from '../lib/store.js';
 import { enabled, event, userData, sendCapi, GRAPH_VERSION } from '../lib/meta.js';
 import { PRODUCTS, getProduct } from '../lib/products.js';
 import { databaseLabel } from '../lib/db.js';
+import * as bio from '../lib/bio.js';
 
 const PRODUCT_LIST = Object.values(PRODUCTS).map(({ id, name, kind, path }) => ({ id, name, kind, path }));
 const mask = (t) => (t ? '•'.repeat(12) + String(t).slice(-4) : '');
@@ -173,6 +174,46 @@ export default async function handler(req, res) {
         if (!enabled(s)) return send(res, 200, { ok: false, message: 'Preencha o Pixel ID e o token da CAPI e deixe a CAPI ativada.' });
         const r = await sendCapi(s, [event('PageView', 'test.' + Date.now().toString(36), siteOrigin(req) + getProduct(pid).path, userData({ ip: clientIp(req), ua: userAgent(req) }))]);
         return send(res, 200, { ...r, test_mode: !!String(s.capi_test_code).trim() });
+      }
+      /* ---------- links da bio ---------- */
+      case 'bios': return send(res, 200, { ok: true, items: await bio.listBios() });
+      case 'bio': {
+        const slug = String(qs.slug || '');
+        const page = bio.isSlug(slug) ? await bio.getBio(slug) : null;
+        if (!page) return send(res, 404, { ok: false, error: 'Página não encontrada.' });
+        return send(res, 200, { ok: true, page, stats: await bio.bioClicks(slug) });
+      }
+      case 'bio_save': {
+        if (!post) return send(res, 405, { ok: false, error: 'Use POST.' });
+        const b = await readBody(req, 300000);
+        const slug = String(b.slug || '').trim().toLowerCase();
+        const old = bio.isSlug(String(b.old || '')) ? String(b.old) : '';
+        if (!bio.isSlug(slug)) { const m = 'Endereço inválido. Use só letras minúsculas, números e hífen (ex.: cris ou links-cris).'; return send(res, 400, { ok: false, field: 'slug', error: m, message: m }); }
+        if (bio.RESERVED.has(slug)) { const m = `O endereço "${slug}" já é usado pelo site. Escolha outro.`; return send(res, 400, { ok: false, field: 'slug', error: m, message: m }); }
+        if (slug !== old && await bio.slugTaken(slug)) { const m = `Já existe uma página em /${slug}. Escolha outro endereço.`; return send(res, 409, { ok: false, field: 'slug', error: m, message: m }); }
+        const { data, errors } = bio.cleanData(b.data);
+        if (errors.length) return send(res, 400, { ok: false, errors, error: errors[0].message, message: errors[0].message });
+        await bio.saveBio({ slug, old, data, published: b.published !== false });
+        return send(res, 200, { ok: true, slug, data });
+      }
+      case 'bio_delete': {
+        if (!post) return send(res, 405, { ok: false, error: 'Use POST.' });
+        const b = await readBody(req);
+        const ok = bio.isSlug(String(b.slug || '')) && await bio.deleteBio(String(b.slug));
+        return send(res, ok ? 200 : 404, ok ? { ok: true } : { ok: false, error: 'Página não encontrada.' });
+      }
+      case 'bio_upload': {
+        if (!post) return send(res, 405, { ok: false, error: 'Use POST.' });
+        const b = await readBody(req, 3 * 1024 * 1024);
+        const r = await bio.saveImage(b.data);
+        return send(res, r.id ? 200 : 400, r.id ? { ok: true, id: r.id } : { ok: false, error: r.error });
+      }
+      case 'bio_preview': {
+        if (!post) return send(res, 405, { ok: false, error: 'Use POST.' });
+        const b = await readBody(req, 300000);
+        const { data } = bio.cleanData(b.data);
+        const slug = bio.isSlug(String(b.slug || '')) ? String(b.slug) : 'nova';
+        return send(res, 200, { ok: true, html: bio.renderBio({ slug, data }, { preview: true }) });
       }
       default:
         return send(res, 400, { ok: false, error: 'ação desconhecida' });

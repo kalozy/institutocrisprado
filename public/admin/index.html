@@ -188,6 +188,67 @@ dialog.drawer::backdrop{background:rgba(56,39,34,.45)}
 .confirm{display:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--bad-bg);color:var(--bad);font-size:13.5px}
 .confirm.on{display:block}
 
+/* Links da bio */
+.bio-intro{color:var(--ink2);font-size:13.5px;margin:-6px 0 18px;max-width:80ch}
+.bios{display:grid;gap:12px}
+.bio-row{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.bio-row__img{width:56px;height:56px;border-radius:14px;object-fit:cover;background:var(--line2);display:block}
+.bio-row__main{min-width:0}
+.bio-row__main b{font-weight:600;font-size:15px}
+.bio-row__url{display:block;color:var(--ink2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bio-row__meta{color:var(--ink3);font-size:12.5px;margin-top:2px}
+.bio-row__act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:720px){.bio-row{grid-template-columns:48px 1fr}.bio-row__img{width:48px;height:48px}.bio-row__act{grid-column:1/-1;justify-content:flex-start}}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;margin-left:6px;vertical-align:2px}
+.chip.on{background:var(--ok-bg);color:var(--ok)}.chip.off{background:var(--line2);color:var(--ink3)}
+.bio-empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--ink2)}
+.be{display:grid;gap:20px;align-items:start}
+@media (min-width:1100px){.be{grid-template-columns:minmax(0,1fr) 410px}}
+.be__form{display:grid;gap:16px;min-width:0}
+.be__actions{display:flex;gap:8px;flex-wrap:wrap}
+.be__prev{position:sticky;top:84px}
+.be__prevt{font-size:12.5px;font-weight:600;color:var(--ink3);text-align:center;margin:0 0 8px}
+.phone{width:min(390px,100%);margin:0 auto;border:10px solid var(--dark);border-radius:40px;overflow:hidden;background:#F1E9E1;height:min(800px,calc(100dvh - 130px));min-height:560px}
+.phone iframe{width:100%;height:100%;border:0;display:block;background:#FBF8F4}
+.head h1 .ib.back{display:inline-grid;vertical-align:middle;margin-right:6px}
+.opt{font-weight:400;color:var(--ink3)}
+.slug{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.slug span{padding:0 2px 0 12px;color:var(--ink3);white-space:nowrap;font-size:14px}
+.slug input,.row .slug input[type=text]{border:0;border-radius:0;padding:10px 12px 10px 0;flex:1;min-width:0;outline:none;background:transparent;font-weight:600}
+.slug:focus-within{border-color:var(--dark)}
+.slug.err,.bi input.err,.row input.err{border-color:var(--bad)!important}
+.row input[type=text].err{background:#FFF8F7}
+.upl{display:flex;align-items:center;gap:16px}
+.upl__img{flex:none;width:104px;aspect-ratio:4/5;border-radius:14px;background:#FBF8F4 center/cover no-repeat;border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--ink3);font-size:12.5px;text-align:center;cursor:pointer;padding:6px}
+.upl__img.has{border-style:solid}
+.upl__img.has span{display:none}
+.upl__txt{display:grid;gap:8px;justify-items:start}
+.bi{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;margin-bottom:10px}
+.bi--sec{background:#FBF8F4}
+.bi--err{border-color:var(--bad)}
+.bi__top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bi__type{font-size:12px;font-weight:600;color:var(--ink2)}
+.bi__clicks{font-size:12px;color:var(--ink3)}
+.bi__act{margin-left:auto;display:flex;gap:4px}
+.ib{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;color:var(--ink2);padding:0}
+.ib:hover{border-color:var(--gold)}.ib:disabled{opacity:.35;cursor:default}
+.ib svg{width:16px;height:16px}
+.bi__grid{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start}
+.bi__thumb{width:64px;height:64px;border-radius:14px;border:1.5px dashed var(--line);background:#FBF8F4 center/cover no-repeat;cursor:pointer;display:grid;place-items:center;color:var(--ink3);font-size:11px;line-height:1.2;text-align:center;padding:4px}
+.bi__thumb.has{border-style:solid}
+.bi__thumb.has span{display:none}
+.bi__fields{display:grid;gap:8px;min-width:0}
+.bi input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff}
+.bi input[type=text]:focus{outline:none;border-color:var(--dark)}
+.bi__opts{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--ink2)}
+.bi__opts label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.bi__opts input{accent-color:var(--dark);width:16px;height:16px}
+.linkbtn{background:none;border:0;padding:0;color:var(--ink2);text-decoration:underline;cursor:pointer;font-size:12.5px}
+.adds{display:flex;gap:8px;flex-wrap:wrap}
+.soc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 32px;gap:8px;margin-bottom:8px;align-items:center}
+.soc input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff}
+.soc input:focus{outline:none;border-color:var(--dark)}
+.danger-zone{border-color:#F0C9C4}
 .toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:10px;z-index:50;width:min(340px,calc(100% - 32px))}
 .toast{background:var(--dark);color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 12px 30px rgba(56,39,34,.3);font-size:13.5px;animation:tin .3s ease}
 .toast b{display:block;color:var(--gold-l);font-size:12px;font-weight:600;margin-bottom:2px}
@@ -217,6 +278,7 @@ dialog.drawer::backdrop{background:rgba(56,39,34,.45)}
     <nav class="tabs" aria-label="Seções">
       <a href="#visao" data-tab="visao">Visão geral</a>
       <a href="#leads" data-tab="leads">Leads</a>
+      <a href="#bio" data-tab="bio">Links da bio</a>
       <a href="#config" data-tab="config">Configurações</a>
     </nav>
     <div class="top__r">
@@ -291,6 +353,50 @@ dialog.drawer::backdrop{background:rgba(56,39,34,.45)}
     <div class="pager"><span id="pinfo"></span><span><button type="button" class="btn sm" id="prev">Anterior</button> <button type="button" class="btn sm" id="next">Próxima</button></span></div>
   </section>
 
+  <section class="view" id="v-bio" aria-labelledby="t-bio">
+    <div id="bioList">
+      <div class="head"><h1 id="t-bio">Links da bio <small id="bioHost"></small></h1><button type="button" class="btn pri" id="bioNew">Nova página de links</button></div>
+      <p class="bio-intro">Crie páginas de links para colocar na bio do Instagram, no formato <b id="bioEx">institutocrisprado.com.br/cris</b>. Cada botão conta os cliques, e links para as páginas do site chegam ao painel com a origem "instagram / bio".</p>
+      <div class="bios" id="bioRows"></div>
+    </div>
+    <div id="bioEdit" hidden>
+      <div class="head">
+        <h1><button type="button" class="ib back" id="beBack" aria-label="Voltar para a lista"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button> <span id="beTitle">Nova página</span></h1>
+        <div class="be__actions"><a class="btn" id="beOpen" target="_blank" rel="noopener" hidden>Abrir página</a><button type="button" class="btn pri" id="beSave">Salvar e publicar</button></div>
+      </div>
+      <div class="be">
+        <div class="be__form">
+          <div class="fs">
+            <h2>Página</h2>
+            <p>O endereço é o que você coloca na bio do Instagram.</p>
+            <div class="row"><label for="be-slug">Endereço</label><div class="slug"><span id="beHostPrefix">institutocrisprado.com.br/</span><input type="text" id="be-slug" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="cris"></div><span class="help">Só letras minúsculas, números e hífen.</span></div>
+            <div class="row"><label for="be-name">Nome no topo</label><input type="text" id="be-name" maxlength="80"></div>
+            <div class="row"><label for="be-sub">Texto abaixo do nome <span class="opt">(opcional)</span></label><input type="text" id="be-sub" maxlength="240"></div>
+            <div class="row"><label>Foto de capa <span class="opt">(opcional)</span></label>
+              <div class="upl"><button type="button" class="upl__img" id="beCover"><span>Escolher foto</span></button><div class="upl__txt"><span class="help">Aparece no topo, com o nome por cima do final da foto. Use uma foto vertical ou quadrada.</span><button type="button" class="linkbtn" id="beCoverDel" hidden>Remover capa</button></div></div>
+            </div>
+            <label class="chk"><input type="checkbox" id="be-pub" checked><div><b>Página no ar</b><span>Desmarque para tirar do ar sem apagar.</span></div></label>
+          </div>
+          <div class="fs">
+            <h2>Botões</h2>
+            <p>Escreva entre **dois asteriscos** o trecho que deve ficar em negrito, como em "Quero aprender o **Start Rino**". O endereço pode ser um link completo, um @perfil do Instagram, mailto: ou um caminho do site, como /start-rino/.</p>
+            <div id="beItems"></div>
+            <div class="adds"><button type="button" class="btn sm" id="beAddLink">+ Botão</button><button type="button" class="btn sm" id="beAddSec">+ Título de seção</button></div>
+          </div>
+          <div class="fs">
+            <h2>Rodapé</h2>
+            <p>Perfis que aparecem no fim da página, como @dra.crisprado.</p>
+            <div id="beSocials"></div>
+            <button type="button" class="btn sm" id="beAddSoc">+ Perfil ou link</button>
+          </div>
+          <div class="fs danger-zone" id="beDanger" hidden><h2>Excluir página</h2><p>Apaga a página, as fotos dela e as estatísticas. Não dá para desfazer.</p><button type="button" class="btn danger" id="beDel">Excluir esta página</button></div>
+        </div>
+        <div class="be__prev"><p class="be__prevt">Prévia no celular</p><div class="phone"><iframe id="bePrev" title="Prévia da página de links" sandbox="allow-same-origin"></iframe></div></div>
+      </div>
+      <input type="file" id="beFile" accept="image/*" hidden>
+    </div>
+  </section>
+
   <section class="view" id="v-config" aria-labelledby="t-config">
     <div class="head"><h1 id="t-config">Configurações</h1></div>
     <div class="form">
@@ -323,5 +429,6 @@ dialog.drawer::backdrop{background:rgba(56,39,34,.45)}
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="/admin/admin.js"></script>
+<script src="/admin/bio.js"></script>
 </body>
 </html>

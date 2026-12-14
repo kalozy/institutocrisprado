@@ -6,6 +6,7 @@ Site completo para **institutocrisprado.com.br**, pronto para GitHub + Vercel.
 |---|---|
 | `/` | Instituto Cris Prado (página principal) |
 | `/start-lips/` | Start Lips |
+| `/start-rino/` (atalho `/startrino`) | Start Rino: VSL, formulário e checkout da Hubla |
 | `/transforme-faces-com-fios/` | Transforme Faces com Fios |
 | `/desafio-faces-com-fios/` (atalho `/desafio`) | Desafio Transforme Faces com Fios: evento de 12/jan, R$ 47, checkout Hubla |
 | `/admin/` | Painel de leads e configurações (todas as páginas) |
@@ -22,6 +23,7 @@ public/                         tudo que vai para o navegador
   start-lips/                   página + fotos/vídeo do curso
   transforme-faces-com-fios/    página + fotos/vídeo do curso
   desafio-faces-com-fios/       página de venda do evento (mesmo formulário e checkout dos cursos)
+  start-rino/                   página + vídeo do Start Rino
   admin/                        painel
 api/                            funções do Vercel (Node)
   settings.js  lead.js  event.js  webhook.js  admin.js
@@ -102,3 +104,13 @@ Pode usar a mesma `DATABASE_URL` do Neon (copie em Storage no Vercel).
 - **Start Lips**: confirmar prazo de acesso, certificado e materiais extras; as fotos reais dos 3 modelos entram em `data-photo` (veja o comentário no HTML).
 - As fotos da Cris nas páginas de curso foram recortadas dos vídeos; troque por fotos oficiais se tiver.
 - Completar a política de privacidade (no rodapé dos cursos) com razão social, CNPJ e contato.
+
+## Links da bio
+
+No painel, aba **Links da bio**: crie páginas no formato `institutocrisprado.com.br/<endereço>` (ex.: `/cris`) com foto de capa, nome, botões com miniatura e destaque, títulos de seção e perfis no rodapé.
+
+- Os dados e as fotos ficam no mesmo banco (tabelas `bios` e `bio_images`, criadas sozinhas no primeiro acesso).
+- Cada visita e cada clique são contados (últimos 30 dias no painel). A página também carrega o Pixel (PageView e o evento `ClickBio`).
+- Links para páginas do site ganham `utm_source=instagram&utm_medium=bio&utm_campaign=<endereço>`, então o lead aparece no painel com essa origem.
+- Mudanças aparecem em até 1 minuto (cache da Vercel).
+- Endereços que o site já usa (`start-lips`, `admin`, `desafio` etc.) são recusados. A rota fica no `vercel.json` (`rewrites`) e só vale quando não existe arquivo no caminho.

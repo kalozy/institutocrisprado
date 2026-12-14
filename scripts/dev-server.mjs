@@ -13,6 +13,23 @@ const port = Number(process.env.PORT) || 3000;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.ico': 'image/x-icon' };
 const handlers = {};
 
+// Rotas "rewrites" do vercel.json (como no Vercel: só quando não existe arquivo no caminho).
+const vcfg = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+const rewrites = (vcfg.rewrites || []).map((r) => {
+  const names = [];
+  const src = r.source.replace(/:([a-zA-Z]+)(\(([^)]*(?:\([^)]*\))?[^)]*)\))?/g, (m, name, g, re) => { names.push(name); return '(' + (re || '[^/]+') + ')'; });
+  return { re: new RegExp('^' + src + '/?$'), names, dest: r.destination };
+});
+function rewrite(pathname) {
+  for (const r of rewrites) {
+    const m = r.re.exec(pathname);
+    if (!m) continue;
+    let d = r.dest; r.names.forEach((n, i) => { d = d.split(':' + n).join(encodeURIComponent(m[i + 1])); });
+    return d;
+  }
+  return null;
+}
+
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
@@ -26,7 +43,18 @@ http.createServer(async (req, res) => {
     let p = path.join(pub, decodeURIComponent(url.pathname));
     if (!p.startsWith(pub)) { res.statusCode = 404; return res.end('not found'); }
     if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
-    if (!fs.existsSync(p)) { res.statusCode = 404; return res.end('not found'); }
+    if (!fs.existsSync(p)) {
+      const dest = rewrite(url.pathname);
+      const dm = dest && dest.match(/^\/api\/([a-z-]+)(\?.*)?$/);
+      if (dm) {
+        const extra = new URLSearchParams((dm[2] || '').slice(1));
+        url.searchParams.forEach((v, k) => { if (!extra.has(k)) extra.set(k, v); });
+        req.url = '/api/' + dm[1] + '?' + extra.toString();
+        handlers[dm[1]] ||= (await import(pathToFileURL(path.join(root, 'api', dm[1] + '.js')).href)).default;
+        return await handlers[dm[1]](req, res);
+      }
+      res.statusCode = 404; return res.end('not found');
+    }
     const stat = fs.statSync(p);
     const type = types[path.extname(p)] || 'application/octet-stream';
     const range = req.headers.range;
